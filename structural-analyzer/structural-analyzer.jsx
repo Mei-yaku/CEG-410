@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Area, AreaChart, ResponsiveContainer } from 'recharts';
+import { XAxis, YAxis, CartesianGrid, Tooltip, Area, AreaChart, ResponsiveContainer } from 'recharts';
 
 // ============================================================================
 // STRUCTURAL ANALYSIS ENGINE
@@ -461,6 +461,208 @@ function designSteelBeam(maxMoment, params) {
 // REACT COMPONENT
 // ============================================================================
 
+const styles = {
+  container: {
+    minHeight: '100vh',
+    background: 'linear-gradient(to bottom right, #f9fafb, #e5e7eb)',
+    color: '#111827',
+    fontFamily: 'system-ui, -apple-system, sans-serif'
+  },
+  header: {
+    background: 'rgba(255, 255, 255, 0.8)',
+    backdropFilter: 'blur(20px)',
+    borderBottom: '1px solid #e5e7eb',
+    position: 'sticky',
+    top: 0,
+    zIndex: 1000,
+    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)'
+  },
+  title: {
+    fontSize: '1.5rem',
+    fontWeight: '300',
+    color: '#111827',
+    letterSpacing: '-0.025em'
+  },
+  subtitle: {
+    fontSize: '0.75rem',
+    color: '#6b7280',
+    marginTop: '0.25rem'
+  },
+  analyzeBtn: {
+    padding: '0.625rem 1.5rem',
+    background: '#3b82f6',
+    color: 'white',
+    fontSize: '0.875rem',
+    fontWeight: '500',
+    borderRadius: '0.5rem',
+    border: 'none',
+    cursor: 'pointer',
+    boxShadow: '0 4px 6px -1px rgba(59, 130, 246, 0.3)',
+    transition: 'all 0.3s'
+  },
+  sidebar: {
+    width: '20rem',
+    background: 'rgba(255, 255, 255, 0.8)',
+    backdropFilter: 'blur(20px)',
+    borderRight: '1px solid #e5e7eb',
+    padding: '1.5rem',
+    overflowY: 'auto',
+    height: 'calc(100vh - 80px)',
+    position: 'sticky',
+    top: '80px'
+  },
+  sectionTitle: {
+    fontSize: '0.75rem',
+    fontWeight: '600',
+    color: '#374151',
+    marginBottom: '0.75rem',
+    textTransform: 'uppercase',
+    letterSpacing: '0.05em'
+  },
+  input: {
+    width: '100%',
+    padding: '0.5rem 0.75rem',
+    background: '#f9fafb',
+    border: '1px solid #d1d5db',
+    borderRadius: '0.5rem',
+    color: '#111827',
+    fontSize: '0.875rem',
+    outline: 'none',
+    transition: 'border-color 0.2s'
+  },
+  label: {
+    fontSize: '0.75rem',
+    color: '#6b7280',
+    marginBottom: '0.25rem',
+    display: 'block'
+  },
+  select: {
+    width: '100%',
+    padding: '0.5rem',
+    background: '#f9fafb',
+    border: '1px solid #d1d5db',
+    borderRadius: '0.5rem',
+    color: '#111827',
+    fontSize: '0.875rem'
+  },
+  card: {
+    padding: '0.75rem',
+    background: 'white',
+    border: '1px solid #e5e7eb',
+    borderRadius: '0.75rem',
+    marginBottom: '0.75rem',
+    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)'
+  },
+  button: {
+    padding: '0.375rem 0.75rem',
+    background: '#dbeafe',
+    color: '#1e40af',
+    border: '1px solid #bfdbfe',
+    borderRadius: '0.5rem',
+    cursor: 'pointer',
+    fontSize: '0.75rem',
+    fontWeight: '500'
+  },
+  tab: {
+    flex: 1,
+    padding: '0.625rem',
+    fontSize: '0.75rem',
+    fontWeight: '500',
+    border: 'none',
+    background: 'transparent',
+    color: '#6b7280',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+    borderRadius: '0.5rem'
+  },
+  tabActive: {
+    background: '#3b82f6',
+    color: 'white',
+    boxShadow: '0 1px 3px 0 rgba(59, 130, 246, 0.3)'
+  },
+  viewBtn: {
+    padding: '0.5rem 1.5rem',
+    fontSize: '0.875rem',
+    fontWeight: '500',
+    borderRadius: '0.5rem',
+    border: 'none',
+    cursor: 'pointer',
+    transition: 'all 0.3s'
+  },
+  viewBtnActive: {
+    background: '#3b82f6',
+    color: 'white',
+    boxShadow: '0 4px 6px -1px rgba(59, 130, 246, 0.3)'
+  },
+  viewBtnInactive: {
+    background: 'white',
+    color: '#6b7280',
+    border: '1px solid #e5e7eb'
+  },
+  resultCard: {
+    padding: '1.5rem',
+    background: 'white',
+    border: '1px solid #e5e7eb',
+    borderRadius: '1rem',
+    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)'
+  },
+  gradientCard: {
+    padding: '1rem',
+    borderRadius: '1rem',
+    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)'
+  }
+};
+
+function BeamView({ nodes, loads, length }) {
+  const x = (p) => 50 + (Math.max(0, Math.min(p, length)) / (length || 1)) * 700;
+  return (
+    <svg viewBox="0 0 800 300" style={{ width: '100%', height: '100%' }}>
+      <line x1={x(0)} y1="170" x2={x(length)} y2="170" stroke="#94a3b8" strokeWidth="10" strokeLinecap="round" />
+      {loads.map((l) => {
+        if (l.loadType === 'point') {
+          return (
+            <g key={l.id}>
+              <line x1={x(l.position)} y1="80" x2={x(l.position)} y2="156" stroke="#ef4444" strokeWidth="3" />
+              <polygon points={`${x(l.position)},164 ${x(l.position) - 6},150 ${x(l.position) + 6},150`} fill="#ef4444" />
+              <text x={x(l.position)} y="70" textAnchor="middle" fontSize="13" fill="#1f2937">{l.magnitude} kN</text>
+            </g>
+          );
+        }
+        const start = x(l.position);
+        const end = x(l.endPosition || l.position);
+        const w1 = l.magnitude;
+        const w2 = l.loadType === 'vdl' ? (l.endMagnitude || 0) : l.magnitude;
+        const max = Math.max(Math.abs(w1), Math.abs(w2)) || 1;
+        const y1 = 164 - (Math.abs(w1) / max) * 50;
+        const y2 = 164 - (Math.abs(w2) / max) * 50;
+        return (
+          <g key={l.id}>
+            <polygon points={`${start},164 ${start},${y1} ${end},${y2} ${end},164`} fill="#3b82f625" stroke="#3b82f6" strokeWidth="2" />
+            <text x={(start + end) / 2} y={Math.min(y1, y2) - 8} textAnchor="middle" fontSize="13" fill="#1f2937">
+              {l.loadType === 'vdl' ? `${w1} to ${w2}` : w1} kN/m
+            </text>
+          </g>
+        );
+      })}
+      {nodes.map((n, i) => (
+        <g key={n.id}>
+          {n.supportType === 'pinned' && <polygon points={`${x(n.position)},176 ${x(n.position) - 14},202 ${x(n.position) + 14},202`} fill="#60a5fa" stroke="#1e40af" strokeWidth="2" />}
+          {n.supportType === 'roller' && (
+            <g>
+              <polygon points={`${x(n.position)},176 ${x(n.position) - 14},196 ${x(n.position) + 14},196`} fill="#10b981" stroke="#065f46" strokeWidth="2" />
+              <circle cx={x(n.position) - 7} cy="202" r="4" fill="white" stroke="#065f46" strokeWidth="2" />
+              <circle cx={x(n.position) + 7} cy="202" r="4" fill="white" stroke="#065f46" strokeWidth="2" />
+            </g>
+          )}
+          {n.supportType === 'fixed' && <rect x={x(n.position) - 7} y="145" width="14" height="50" fill="#f59e0b" stroke="#b45309" strokeWidth="2" />}
+          <circle cx={x(n.position)} cy="170" r="7" fill="#f59e0b" stroke="#b45309" strokeWidth="2" />
+          <text x={x(n.position)} y="228" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#1f2937">{i} ({n.position.toFixed(2)} m)</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export default function App() {
   const [totalLength, setTotalLength] = useState(10);
   const [youngModulus, setYoungModulus] = useState(200);
@@ -485,7 +687,7 @@ export default function App() {
   });
 
   const [results, setResults] = useState(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [view, setView] = useState('structure');
   const [activeTab, setActiveTab] = useState('nodes');
 
   const analyze = () => {
@@ -526,568 +728,230 @@ export default function App() {
     setNodes(newNodes);
   }, [numNodes, totalLength]);
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-slate-100 font-mono">
-      {/* Animated Grid Background */}
-      <div className="fixed inset-0 opacity-10 pointer-events-none">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `
-            linear-gradient(to right, cyan 1px, transparent 1px),
-            linear-gradient(to bottom, cyan 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px'
-        }} />
-      </div>
+  const setNode = (idx, value) => {
+    const next = [...nodes];
+    next[idx].supportType = value;
+    setNodes(next);
+  };
 
-      {/* Header */}
-      <header className="relative border-b border-cyan-500/30 bg-slate-900/50 backdrop-blur-sm">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 to-orange-400 bg-clip-text text-transparent tracking-tight">
-                STRUCTURAL ANALYZER
-              </h1>
-              <p className="text-xs text-cyan-400/60 mt-1 tracking-widest">
-                SLOPE DEFLECTION • BEAM DESIGN • v2.0
-              </p>
-            </div>
-            <button
-              onClick={analyze}
-              className="px-8 py-3 bg-gradient-to-r from-cyan-500 to-orange-500 hover:from-cyan-400 hover:to-orange-400 text-slate-900 font-bold rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/50 uppercase tracking-wider text-sm"
-            >
-              ⚡ Analyze
-            </button>
+  const setLoad = (idx, field, value) => {
+    const next = [...loads];
+    next[idx][field] = value;
+    setLoads(next);
+  };
+
+  const changeLoadType = (idx, type) => {
+    const next = [...loads];
+    next[idx].loadType = type;
+    if (type === 'udl' || type === 'vdl') next[idx].endPosition = Math.min(next[idx].position + 2, totalLength);
+    if (type === 'vdl') next[idx].endMagnitude = 20;
+    setLoads(next);
+  };
+
+  const field = (label, value, onChange) => (
+    <div>
+      <label style={styles.label}>{label}</label>
+      <input type="number" value={value} onChange={(e) => onChange(parseFloat(e.target.value))} style={styles.input} />
+    </div>
+  );
+  const design = (key, label, fallback) =>
+    field(label, designParams[key], (v) => setDesignParams({ ...designParams, [key]: v || fallback }));
+
+  const two = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' };
+  const list = { display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '400px', overflowY: 'auto' };
+  const name = { fontSize: '0.75rem', color: '#3b82f6', fontWeight: '600' };
+  const row = { display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' };
+  const line = { display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', padding: '0.375rem 0' };
+  const heading = { ...styles.sectionTitle, marginBottom: '1rem' };
+
+  const stat = (label, value, unit, from, to, color) => (
+    <div style={{ ...styles.gradientCard, background: `linear-gradient(135deg, ${from}, ${to})`, color }}>
+      <div style={{ fontSize: '0.75rem', marginBottom: '0.5rem' }}>{label}</div>
+      <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{value}</div>
+      <div style={{ fontSize: '0.75rem' }}>{unit}</div>
+    </div>
+  );
+
+  const diagram = (data, color, label) => (
+    <ResponsiveContainer width="100%" height="100%">
+      <AreaChart data={data} margin={{ top: 10, right: 20, bottom: 20, left: 10 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+        <XAxis dataKey="x" tick={{ fill: '#6b7280', fontSize: 12 }} label={{ value: 'Position (m)', position: 'insideBottom', offset: -10, fill: '#6b7280' }} />
+        <YAxis tick={{ fill: '#6b7280', fontSize: 12 }} label={{ value: label, angle: -90, position: 'insideLeft', fill: '#6b7280' }} />
+        <Tooltip />
+        <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2} fill={color + '25'} />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+
+  return (
+    <div style={styles.container}>
+      <header style={styles.header}>
+        <div style={{ padding: '1rem 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h1 style={styles.title}>Structural Analyzer</h1>
+            <p style={styles.subtitle}>Slope-Deflection Analysis & Beam Design</p>
           </div>
+          <button onClick={analyze} style={styles.analyzeBtn}>Analyze</button>
         </div>
       </header>
 
-      <div className="flex relative">
-        {/* Sidebar */}
-        <aside className={`${sidebarOpen ? 'w-96' : 'w-0'} transition-all duration-300 overflow-hidden border-r border-cyan-500/30 bg-slate-900/30 backdrop-blur-sm`}>
-          <div className="p-6 space-y-6">
-            {/* Global Parameters */}
-            <section className="space-y-4">
-              <h2 className="text-cyan-400 text-sm font-bold tracking-widest flex items-center gap-2 border-b border-cyan-500/30 pb-2">
-                <span className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
-                GEOMETRY
-              </h2>
-              <div className="space-y-3">
-                <div>
-                  <label className="text-xs text-slate-400 uppercase tracking-wide">Span Length (m)</label>
-                  <input
-                    type="number"
-                    value={totalLength}
-                    onChange={(e) => setTotalLength(parseFloat(e.target.value) || 10)}
-                    className="w-full mt-1 px-3 py-2 bg-slate-800/50 border border-cyan-500/30 rounded focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 outline-none transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-slate-400 uppercase tracking-wide">Young's Modulus (GPa)</label>
-                  <input
-                    type="number"
-                    value={youngModulus}
-                    onChange={(e) => setYoungModulus(parseFloat(e.target.value) || 200)}
-                    className="w-full mt-1 px-3 py-2 bg-slate-800/50 border border-cyan-500/30 rounded focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 outline-none transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-slate-400 uppercase tracking-wide">Moment of Inertia</label>
-                  <input
-                    type="number"
-                    value={momentInertia}
-                    onChange={(e) => setMomentInertia(parseFloat(e.target.value) || 1)}
-                    className="w-full mt-1 px-3 py-2 bg-slate-800/50 border border-cyan-500/30 rounded focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 outline-none transition-colors"
-                  />
-                </div>
+      <div style={{ display: 'flex' }}>
+        <aside style={{ ...styles.sidebar, flexShrink: 0 }}>
+          <section style={{ marginBottom: '1.5rem' }}>
+            <h3 style={styles.sectionTitle}>Geometry & Material</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {field('Span Length (m)', totalLength, (v) => setTotalLength(v || 10))}
+              {field("Young's Modulus (GPa)", youngModulus, (v) => setYoungModulus(v || 200))}
+              {field('Moment of Inertia', momentInertia, (v) => setMomentInertia(v || 1))}
+            </div>
+          </section>
+
+          <div style={{ display: 'flex', gap: '0.25rem', background: '#f3f4f6', padding: '0.25rem', borderRadius: '0.5rem', marginBottom: '1.5rem' }}>
+            {['nodes', 'loads', 'design'].map((tab) => (
+              <button key={tab} onClick={() => setActiveTab(tab)} style={{ ...styles.tab, ...(activeTab === tab ? styles.tabActive : {}) }}>
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'nodes' && (
+            <section>
+              <h3 style={styles.sectionTitle}>Nodes</h3>
+              <div style={{ marginBottom: '0.75rem' }}>
+                <label style={styles.label}>Number of nodes</label>
+                <input type="number" min="2" max="10" value={numNodes} onChange={(e) => setNumNodes(parseInt(e.target.value) || 2)} style={styles.input} />
+              </div>
+              <div style={list}>
+                {nodes.map((node, idx) => (
+                  <div key={node.id} style={{ ...styles.card, marginBottom: 0 }}>
+                    <div style={row}>
+                      <span style={name}>Node {idx}</span>
+                      <span style={{ fontSize: '0.75rem', color: '#6b7280' }}>{node.position.toFixed(2)} m</span>
+                    </div>
+                    <label style={styles.label}>Support</label>
+                    <select value={node.supportType} onChange={(e) => setNode(idx, e.target.value)} style={styles.select}>
+                      <option value="free">Free</option>
+                      <option value="pinned">Pinned</option>
+                      <option value="roller">Roller</option>
+                      <option value="fixed">Fixed</option>
+                    </select>
+                  </div>
+                ))}
               </div>
             </section>
+          )}
 
-            {/* Tabs */}
-            <div className="flex gap-2 border-b border-cyan-500/30">
-              {['nodes', 'loads', 'design'].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-2 text-xs uppercase tracking-wider transition-all ${
-                    activeTab === tab
-                      ? 'bg-cyan-500/20 text-cyan-400 border-b-2 border-cyan-400'
-                      : 'text-slate-500 hover:text-slate-300'
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-
-            {/* Nodes Tab */}
-            {activeTab === 'nodes' && (
-              <section className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-cyan-400 text-sm font-bold tracking-widest">SUPPORTS</h2>
-                  <input
-                    type="number"
-                    min="2"
-                    max="10"
-                    value={numNodes}
-                    onChange={(e) => setNumNodes(parseInt(e.target.value) || 2)}
-                    className="w-20 px-2 py-1 bg-slate-800/50 border border-cyan-500/30 rounded text-sm"
-                  />
-                </div>
-                <div className="space-y-3 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
-                  {nodes.map((node, idx) => (
-                    <div key={node.id} className="p-3 bg-slate-800/30 border border-cyan-500/20 rounded space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-orange-400 font-bold">NODE {idx}</span>
-                        <span className="text-xs text-slate-500">{node.position.toFixed(2)}m</span>
-                      </div>
-                      <select
-                        value={node.supportType}
-                        onChange={(e) => {
-                          const newNodes = [...nodes];
-                          newNodes[idx].supportType = e.target.value;
-                          setNodes(newNodes);
-                        }}
-                        className="w-full px-2 py-1 bg-slate-800/50 border border-cyan-500/30 rounded text-sm"
-                      >
-                        <option value="free">Free</option>
-                        <option value="pinned">Pinned</option>
-                        <option value="roller">Roller</option>
-                        <option value="fixed">Fixed</option>
-                      </select>
+          {activeTab === 'loads' && (
+            <section>
+              <div style={{ ...row, marginBottom: '1rem' }}>
+                <h3 style={styles.sectionTitle}>Loads</h3>
+                <button onClick={() => setLoads([...loads, { id: loads.length, loadType: 'point', magnitude: 10, position: totalLength / 2 }])} style={styles.button}>+ Add</button>
+              </div>
+              <div style={list}>
+                {loads.map((load, idx) => (
+                  <div key={load.id} style={{ ...styles.card, marginBottom: 0 }}>
+                    <div style={row}>
+                      <span style={name}>Load {idx + 1}</span>
+                      <button onClick={() => setLoads(loads.filter((_, i) => i !== idx))} style={{ ...styles.button, background: 'transparent', color: '#ef4444', border: 'none' }}>✕</button>
                     </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Loads Tab */}
-            {activeTab === 'loads' && (
-              <section className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-cyan-400 text-sm font-bold tracking-widest">LOADS</h2>
-                  <button
-                    onClick={() => setLoads([...loads, {
-                      id: loads.length,
-                      loadType: 'point',
-                      magnitude: 10,
-                      position: totalLength / 2
-                    }])}
-                    className="px-3 py-1 bg-orange-500/20 text-orange-400 border border-orange-500/50 rounded text-xs hover:bg-orange-500/30 transition-colors"
-                  >
-                    + ADD
-                  </button>
-                </div>
-                <div className="space-y-3 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
-                  {loads.map((load, idx) => (
-                    <div key={load.id} className="p-3 bg-slate-800/30 border border-orange-500/20 rounded space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-orange-400 font-bold">LOAD {idx + 1}</span>
-                        <button
-                          onClick={() => setLoads(loads.filter((_, i) => i !== idx))}
-                          className="text-xs text-red-400 hover:text-red-300"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                      <select
-                        value={load.loadType}
-                        onChange={(e) => {
-                          const newLoads = [...loads];
-                          newLoads[idx].loadType = e.target.value;
-                          if (e.target.value === 'udl' || e.target.value === 'vdl') {
-                            newLoads[idx].endPosition = Math.min(load.position + 2, totalLength);
-                          }
-                          if (e.target.value === 'vdl') {
-                            newLoads[idx].endMagnitude = 20;
-                          }
-                          setLoads(newLoads);
-                        }}
-                        className="w-full px-2 py-1 bg-slate-800/50 border border-orange-500/30 rounded text-sm"
-                      >
-                        <option value="point">Point Load</option>
-                        <option value="udl">UDL</option>
-                        <option value="vdl">VDL (Varying)</option>
-                      </select>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="text-xs text-slate-400">Mag (kN{load.loadType !== 'point' ? '/m' : ''})</label>
-                          <input
-                            type="number"
-                            value={load.magnitude}
-                            onChange={(e) => {
-                              const newLoads = [...loads];
-                              newLoads[idx].magnitude = parseFloat(e.target.value) || 0;
-                              setLoads(newLoads);
-                            }}
-                            className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-orange-500/30 rounded text-sm"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs text-slate-400">{load.loadType === 'point' ? 'Pos' : 'Start'} (m)</label>
-                          <input
-                            type="number"
-                            value={load.position}
-                            onChange={(e) => {
-                              const newLoads = [...loads];
-                              newLoads[idx].position = parseFloat(e.target.value) || 0;
-                              setLoads(newLoads);
-                            }}
-                            className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-orange-500/30 rounded text-sm"
-                          />
-                        </div>
-                      </div>
-                      {(load.loadType === 'udl' || load.loadType === 'vdl') && (
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="text-xs text-slate-400">End (m)</label>
-                            <input
-                              type="number"
-                              value={load.endPosition || 0}
-                              onChange={(e) => {
-                                const newLoads = [...loads];
-                                newLoads[idx].endPosition = parseFloat(e.target.value) || 0;
-                                setLoads(newLoads);
-                              }}
-                              className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-orange-500/30 rounded text-sm"
-                            />
-                          </div>
-                          {load.loadType === 'vdl' && (
-                            <div>
-                              <label className="text-xs text-slate-400">End Mag (kN/m)</label>
-                              <input
-                                type="number"
-                                value={load.endMagnitude || 0}
-                                onChange={(e) => {
-                                  const newLoads = [...loads];
-                                  newLoads[idx].endMagnitude = parseFloat(e.target.value) || 0;
-                                  setLoads(newLoads);
-                                }}
-                                className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-orange-500/30 rounded text-sm"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
+                    <select value={load.loadType} onChange={(e) => changeLoadType(idx, e.target.value)} style={{ ...styles.select, marginBottom: '0.5rem' }}>
+                      <option value="point">Point</option>
+                      <option value="udl">UDL</option>
+                      <option value="vdl">VDL</option>
+                    </select>
+                    <div style={two}>
+                      {field(`Mag (kN${load.loadType !== 'point' ? '/m' : ''})`, load.magnitude, (v) => setLoad(idx, 'magnitude', v || 0))}
+                      {field(load.loadType === 'point' ? 'Pos (m)' : 'Start (m)', load.position, (v) => setLoad(idx, 'position', v || 0))}
+                      {load.loadType !== 'point' && field('End (m)', load.endPosition || 0, (v) => setLoad(idx, 'endPosition', v || 0))}
+                      {load.loadType === 'vdl' && field('End Mag (kN/m)', load.endMagnitude || 0, (v) => setLoad(idx, 'endMagnitude', v || 0))}
                     </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Design Tab */}
-            {activeTab === 'design' && (
-              <section className="space-y-4">
-                <h2 className="text-cyan-400 text-sm font-bold tracking-widest">DESIGN PARAMS</h2>
-                <div>
-                  <label className="text-xs text-slate-400 uppercase tracking-wide">Material</label>
-                  <select
-                    value={designParams.material}
-                    onChange={(e) => setDesignParams({ ...designParams, material: e.target.value })}
-                    className="w-full mt-1 px-3 py-2 bg-slate-800/50 border border-cyan-500/30 rounded"
-                  >
-                    <option value="concrete">Concrete</option>
-                    <option value="steel">Steel</option>
-                  </select>
-                </div>
-                {designParams.material === 'concrete' ? (
-                  <>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-xs text-slate-400">fck (MPa)</label>
-                        <input
-                          type="number"
-                          value={designParams.fck}
-                          onChange={(e) => setDesignParams({ ...designParams, fck: parseFloat(e.target.value) || 25 })}
-                          className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-cyan-500/30 rounded text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs text-slate-400">fy (MPa)</label>
-                        <input
-                          type="number"
-                          value={designParams.fy}
-                          onChange={(e) => setDesignParams({ ...designParams, fy: parseFloat(e.target.value) || 415 })}
-                          className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-cyan-500/30 rounded text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs text-slate-400">Width (m)</label>
-                        <input
-                          type="number"
-                          value={designParams.beamWidth}
-                          onChange={(e) => setDesignParams({ ...designParams, beamWidth: parseFloat(e.target.value) || 0.3 })}
-                          className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-cyan-500/30 rounded text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs text-slate-400">Cover (mm)</label>
-                        <input
-                          type="number"
-                          value={designParams.cover}
-                          onChange={(e) => setDesignParams({ ...designParams, cover: parseFloat(e.target.value) || 40 })}
-                          className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-cyan-500/30 rounded text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs text-slate-400">Bar Ø (mm)</label>
-                        <input
-                          type="number"
-                          value={designParams.barDia}
-                          onChange={(e) => setDesignParams({ ...designParams, barDia: parseFloat(e.target.value) || 16 })}
-                          className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-cyan-500/30 rounded text-sm"
-                        />
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <div>
-                    <label className="text-xs text-slate-400">fy (MPa)</label>
-                    <input
-                      type="number"
-                      value={designParams.fySteelMpa}
-                      onChange={(e) => setDesignParams({ ...designParams, fySteelMpa: parseFloat(e.target.value) || 250 })}
-                      className="w-full mt-1 px-2 py-1 bg-slate-800/50 border border-cyan-500/30 rounded text-sm"
-                    />
                   </div>
-                )}
-              </section>
-            )}
-          </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'design' && (
+            <section>
+              <h3 style={styles.sectionTitle}>Design</h3>
+              <label style={styles.label}>Material</label>
+              <select value={designParams.material} onChange={(e) => setDesignParams({ ...designParams, material: e.target.value })} style={{ ...styles.select, marginBottom: '0.5rem' }}>
+                <option value="concrete">Concrete</option>
+                <option value="steel">Steel</option>
+              </select>
+              {designParams.material === 'concrete' ? (
+                <div style={two}>
+                  {design('fck', 'fck (MPa)', 25)}
+                  {design('fy', 'fy (MPa)', 415)}
+                  {design('beamWidth', 'Width (m)', 0.3)}
+                  {design('cover', 'Cover (mm)', 40)}
+                  {design('barDia', 'Bar Ø (mm)', 16)}
+                </div>
+              ) : design('fySteelMpa', 'fy (MPa)', 250)}
+            </section>
+          )}
         </aside>
 
-        {/* Sidebar Toggle */}
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="absolute left-0 top-4 z-10 px-2 py-6 bg-slate-800/50 border-r border-cyan-500/30 hover:bg-slate-700/50 transition-colors text-cyan-400"
-          style={{ left: sidebarOpen ? '384px' : '0' }}
-        >
-          {sidebarOpen ? '◀' : '▶'}
-        </button>
+        <main style={{ flex: 1, minWidth: 0, padding: '2rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem' }}>
+            {['structure', 'bmd', 'sfd'].map((v) => (
+              <button key={v} onClick={() => setView(v)} style={{ ...styles.viewBtn, ...(view === v ? styles.viewBtnActive : styles.viewBtnInactive) }}>
+                {v.toUpperCase()}
+              </button>
+            ))}
+          </div>
 
-        {/* Main Content */}
-        <main className="flex-1 p-8 space-y-8">
-          {results ? (
+          <div style={{ height: '500px', marginBottom: '1.5rem', background: 'white', borderRadius: '1rem', padding: '1rem', border: '1px solid #e5e7eb' }}>
+            {view === 'structure' && <BeamView nodes={nodes} loads={loads} length={totalLength} />}
+            {view !== 'structure' && !results && <p style={{ color: '#6b7280', textAlign: 'center', paddingTop: '14rem' }}>Click Analyze to see the diagram</p>}
+            {view === 'bmd' && results && diagram(results.momentData, '#f59e0b', 'Moment (kN·m)')}
+            {view === 'sfd' && results && diagram(results.shearData, '#3b82f6', 'Shear (kN)')}
+          </div>
+
+          {results && (
             <>
-              {/* Results Header */}
-              <section className="grid grid-cols-3 gap-4">
-                <div className="p-6 bg-slate-800/30 border border-cyan-500/30 rounded-lg backdrop-blur-sm">
-                  <div className="text-xs text-cyan-400 uppercase tracking-widest mb-2">Max Moment</div>
-                  <div className="text-3xl font-bold text-orange-400">{results.maxMoment.toFixed(3)}</div>
-                  <div className="text-xs text-slate-500 mt-1">kN·m</div>
-                </div>
-                <div className="p-6 bg-slate-800/30 border border-orange-500/30 rounded-lg backdrop-blur-sm">
-                  <div className="text-xs text-orange-400 uppercase tracking-widest mb-2">Total Reaction</div>
-                  <div className="text-3xl font-bold text-cyan-400">
-                    {results.nodes.reduce((sum, n) => sum + Math.abs(n.reaction), 0).toFixed(3)}
-                  </div>
-                  <div className="text-xs text-slate-500 mt-1">kN</div>
-                </div>
-                <div className="p-6 bg-slate-800/30 border border-cyan-500/30 rounded-lg backdrop-blur-sm">
-                  <div className="text-xs text-cyan-400 uppercase tracking-widest mb-2">Status</div>
-                  <div className="text-2xl font-bold text-green-400">✓ ANALYZED</div>
-                  <div className="text-xs text-slate-500 mt-1">Solution Converged</div>
-                </div>
-              </section>
-
-              {/* Design Results */}
-              <section className="p-6 bg-gradient-to-br from-slate-800/40 to-slate-800/20 border border-orange-500/30 rounded-lg backdrop-blur-sm">
-                <h3 className="text-orange-400 text-sm font-bold tracking-widest mb-4 flex items-center gap-2">
-                  <span className="w-2 h-2 bg-orange-400 rounded-full animate-pulse" />
-                  DESIGN OUTPUT
-                </h3>
-                {designParams.material === 'concrete' ? (
-                  <div className="grid grid-cols-4 gap-4">
-                    <div>
-                      <div className="text-xs text-slate-400">Total Depth</div>
-                      <div className="text-2xl font-bold text-orange-400">{results.design.depth}</div>
-                      <div className="text-xs text-slate-500">mm</div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-slate-400">Steel Area</div>
-                      <div className="text-2xl font-bold text-cyan-400">{results.design.steelArea.toFixed(0)}</div>
-                      <div className="text-xs text-slate-500">mm²</div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-slate-400">Reinforcement</div>
-                      <div className="text-2xl font-bold text-green-400">{results.design.numBars}×{designParams.barDia}Ø</div>
-                      <div className="text-xs text-slate-500">bars</div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-slate-400">Section Type</div>
-                      <div className="text-sm font-bold text-purple-400 mt-2">{results.design.sectionType}</div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-3 gap-4">
-                    <div>
-                      <div className="text-xs text-slate-400">Required Z</div>
-                      <div className="text-2xl font-bold text-orange-400">{results.design.requiredZ.toFixed(1)}</div>
-                      <div className="text-xs text-slate-500">cm³</div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-slate-400">Section</div>
-                      <div className="text-xl font-bold text-cyan-400 mt-2">{results.design.section}</div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-slate-400">Utilization</div>
-                      <div className="text-2xl font-bold text-green-400">{results.design.utilization.toFixed(1)}%</div>
-                      <div className="w-full bg-slate-700 rounded-full h-2 mt-2">
-                        <div 
-                          className="bg-gradient-to-r from-green-500 to-cyan-500 h-2 rounded-full transition-all duration-500"
-                          style={{ width: `${Math.min(results.design.utilization, 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </section>
-
-              {/* Shear Force Diagram */}
-              <section className="p-6 bg-slate-800/20 border border-cyan-500/20 rounded-lg backdrop-blur-sm">
-                <h3 className="text-cyan-400 text-sm font-bold tracking-widest mb-4">SHEAR FORCE DIAGRAM</h3>
-                <ResponsiveContainer width="100%" height={250}>
-                  <AreaChart data={results.shearData}>
-                    <defs>
-                      <linearGradient id="shearGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#06b6d4" stopOpacity={0.8} />
-                        <stop offset="100%" stopColor="#06b6d4" stopOpacity={0.1} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
-                    <XAxis 
-                      dataKey="x" 
-                      stroke="#64748b" 
-                      tick={{ fill: '#94a3b8', fontSize: 12 }}
-                      label={{ value: 'Position (m)', position: 'insideBottom', offset: -5, fill: '#64748b' }}
-                    />
-                    <YAxis 
-                      stroke="#64748b" 
-                      tick={{ fill: '#94a3b8', fontSize: 12 }}
-                      label={{ value: 'Shear (kN)', angle: -90, position: 'insideLeft', fill: '#64748b' }}
-                    />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: '#1e293b', 
-                        border: '1px solid #06b6d4',
-                        borderRadius: '8px',
-                        fontSize: '12px'
-                      }}
-                      labelStyle={{ color: '#06b6d4' }}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="value" 
-                      stroke="#06b6d4" 
-                      strokeWidth={2}
-                      fill="url(#shearGradient)" 
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </section>
-
-              {/* Bending Moment Diagram */}
-              <section className="p-6 bg-slate-800/20 border border-orange-500/20 rounded-lg backdrop-blur-sm">
-                <h3 className="text-orange-400 text-sm font-bold tracking-widest mb-4">BENDING MOMENT DIAGRAM</h3>
-                <ResponsiveContainer width="100%" height={250}>
-                  <AreaChart data={results.momentData}>
-                    <defs>
-                      <linearGradient id="momentGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#fb923c" stopOpacity={0.8} />
-                        <stop offset="100%" stopColor="#fb923c" stopOpacity={0.1} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} />
-                    <XAxis 
-                      dataKey="x" 
-                      stroke="#64748b" 
-                      tick={{ fill: '#94a3b8', fontSize: 12 }}
-                      label={{ value: 'Position (m)', position: 'insideBottom', offset: -5, fill: '#64748b' }}
-                    />
-                    <YAxis 
-                      stroke="#64748b" 
-                      tick={{ fill: '#94a3b8', fontSize: 12 }}
-                      label={{ value: 'Moment (kN·m)', angle: -90, position: 'insideLeft', fill: '#64748b' }}
-                    />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: '#1e293b', 
-                        border: '1px solid #fb923c',
-                        borderRadius: '8px',
-                        fontSize: '12px'
-                      }}
-                      labelStyle={{ color: '#fb923c' }}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="value" 
-                      stroke="#fb923c" 
-                      strokeWidth={2}
-                      fill="url(#momentGradient)" 
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </section>
-
-              {/* Support Reactions */}
-              <section className="grid grid-cols-2 gap-4">
-                <div className="p-6 bg-slate-800/20 border border-cyan-500/20 rounded-lg backdrop-blur-sm">
-                  <h3 className="text-cyan-400 text-sm font-bold tracking-widest mb-4">SUPPORT REACTIONS</h3>
-                  <div className="space-y-2">
-                    {results.nodes.filter(n => n.supportType !== 'free').map((node) => (
-                      <div key={node.id} className="flex justify-between items-center p-2 bg-slate-800/30 rounded">
-                        <span className="text-sm text-slate-400">Node {node.id} ({node.position.toFixed(2)}m)</span>
-                        <span className="text-lg font-bold text-orange-400">{node.reaction.toFixed(3)} kN</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="p-6 bg-slate-800/20 border border-orange-500/20 rounded-lg backdrop-blur-sm">
-                  <h3 className="text-orange-400 text-sm font-bold tracking-widest mb-4">ANALYSIS INFO</h3>
-                  <div className="space-y-3 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Method:</span>
-                      <span className="text-cyan-400 font-mono">Slope-Deflection</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Nodes:</span>
-                      <span className="text-cyan-400 font-mono">{nodes.length}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Loads:</span>
-                      <span className="text-cyan-400 font-mono">{loads.length}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Material:</span>
-                      <span className="text-cyan-400 font-mono uppercase">{designParams.material}</span>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </>
-          ) : (
-            <div className="flex items-center justify-center h-96">
-              <div className="text-center space-y-4">
-                <div className="w-24 h-24 mx-auto border-4 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin" />
-                <p className="text-slate-400 text-lg tracking-wider">Configure parameters and click ANALYZE</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
+                {stat('Max Moment', results.maxMoment.toFixed(3), 'kN·m', '#dbeafe', '#bfdbfe', '#1e3a8a')}
+                {stat('Total Reaction', results.nodes.reduce((sum, n) => sum + Math.abs(n.reaction), 0).toFixed(3), 'kN', '#d1fae5', '#a7f3d0', '#064e3b')}
+                {stat('Status', '✓ Complete', '', '#fed7aa', '#fdba74', '#78350f')}
               </div>
-            </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                <div style={styles.resultCard}>
+                  <h3 style={heading}>Beam Design</h3>
+                  {(results.design.depth !== undefined ? [
+                    ['Depth', `${results.design.depth} mm`],
+                    ['Steel Area', `${results.design.steelArea.toFixed(0)} mm²`],
+                    ['Bars', `${results.design.numBars} × ${designParams.barDia}Ø`],
+                    ['Type', results.design.sectionType],
+                  ] : [
+                    ['Required Z', `${results.design.requiredZ.toFixed(1)} cm³`],
+                    ['Section', results.design.section],
+                    ['Utilization', `${results.design.utilization.toFixed(1)}%`],
+                  ]).map(([k, v]) => (
+                    <div key={k} style={line}><span style={{ color: '#6b7280' }}>{k}:</span><span style={{ fontWeight: '600' }}>{v}</span></div>
+                  ))}
+                </div>
+                <div style={styles.resultCard}>
+                  <h3 style={heading}>Support Reactions</h3>
+                  {results.nodes.filter((n) => n.supportType !== 'free').map((node) => (
+                    <div key={node.id} style={line}>
+                      <span style={{ color: '#6b7280' }}>Node {node.id} ({node.position.toFixed(2)} m):</span>
+                      <span style={{ fontWeight: '600' }}>{node.reaction.toFixed(3)} kN</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
         </main>
       </div>
 
       <style>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: rgba(15, 23, 42, 0.3);
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(6, 182, 212, 0.3);
-          border-radius: 3px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(6, 182, 212, 0.5);
+        input:focus, select:focus {
+          border-color: #3b82f6 !important;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
       `}</style>
     </div>
